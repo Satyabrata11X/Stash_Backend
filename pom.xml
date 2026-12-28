@@ -60,11 +60,12 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- Flyway Core -->
+		<!-- Spring Boot Flyway Integration -->
 		<dependency>
-			<groupId>org.flywaydb</groupId>
-			<artifactId>flyway-core</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
 		</dependency>
+
 
 		<!-- Flyway PostgreSQL Support -->
 		<dependency>
