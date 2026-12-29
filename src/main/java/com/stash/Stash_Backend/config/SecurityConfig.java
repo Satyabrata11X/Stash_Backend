@@ -53,16 +53,26 @@ public class SecurityConfig {
 
                 // Endpoint authorization
                 .authorizeHttpRequests(auth -> auth
+
+                        // Public registration and login endpoints
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/users/register",
                                 "/api/v1/users/login"
                         ).permitAll()
 
+                        // Public Swagger documentation endpoints
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // All other endpoints require JWT authentication
                         .anyRequest().authenticated()
                 )
 
-                // Register JWT filter
+                // Register JWT authentication filter
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
