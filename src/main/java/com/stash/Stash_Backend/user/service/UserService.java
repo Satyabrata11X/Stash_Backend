@@ -3,13 +3,16 @@ package com.stash.Stash_Backend.user.service;
 
 import com.stash.Stash_Backend.auth.JwtService;
 import com.stash.Stash_Backend.common.exception.EmailAlreadyExistsException;
-import com.stash.Stash_Backend.user.dto.LoginRequest;
-import com.stash.Stash_Backend.user.dto.LoginResponse;
-import com.stash.Stash_Backend.user.dto.RegisterRequest;
+import com.stash.Stash_Backend.common.exception.InvalidCurrentPasswordException;
+import com.stash.Stash_Backend.common.exception.UserNotFoundException;
+import com.stash.Stash_Backend.user.dto.*;
 import com.stash.Stash_Backend.user.entity.Role;
 import com.stash.Stash_Backend.user.entity.User;
 import com.stash.Stash_Backend.user.repository.UserRepository;
 import com.stash.Stash_Backend.common.exception.InvalidCredentialsException;
+
+import java.util.List;
+import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -109,5 +112,138 @@ public class UserService {
                 user.getRole().name()
         );
     }
+
+
+    @Transactional(readOnly = true)
+    public UserProfileResponse getMyProfile(UUID userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found")
+                );
+
+        return UserProfileResponse.from(user);
+    }
+
+
+    @Transactional
+    public UserProfileResponse updateMyProfile(
+            UUID userId,
+            UpdateProfileRequest request
+    ) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found")
+                );
+
+        user.setFirstName(request.firstName().trim());
+        user.setLastName(request.lastName().trim());
+
+        User updatedUser = userRepository.save(user);
+
+        return UserProfileResponse.from(updatedUser);
+    }
+
+
+    @Transactional
+    public void changePassword(
+            UUID userId,
+            ChangePasswordRequest request
+    ) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found")
+                );
+
+        if (!passwordEncoder.matches(
+                request.currentPassword(),
+                user.getPasswordHash()
+        )) {
+            throw new InvalidCurrentPasswordException(
+                    "Current password is incorrect"
+            );
+        }
+
+        if (request.currentPassword().equals(request.newPassword())) {
+            throw new IllegalArgumentException(
+                    "New password must be different from current password"
+            );
+        }
+
+        user.setPasswordHash(
+                passwordEncoder.encode(request.newPassword())
+        );
+
+        userRepository.save(user);
+    }
+
+
+
+    @Transactional
+    public void deactivateMyAccount(UUID userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found")
+                );
+
+        user.setActive(false);
+
+        userRepository.save(user);
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<AdminUserResponse> getAllUsers() {
+
+        return userRepository.findAll()
+                .stream()
+                .map(AdminUserResponse::from)
+                .toList();
+    }
+
+
+    @Transactional(readOnly = true)
+    public AdminUserResponse getUserById(UUID userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found")
+                );
+
+        return AdminUserResponse.from(user);
+    }
+
+
+    @Transactional
+    public void activateUser(UUID userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found")
+                );
+
+        user.setActive(true);
+
+        userRepository.save(user);
+    }
+
+
+    @Transactional
+    public void deactivateUser(UUID userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new UserNotFoundException("User not found")
+                );
+
+        user.setActive(false);
+
+        userRepository.save(user);
+    }
+
+
 
 }
