@@ -6,6 +6,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import com.stash.Stash_Backend.common.exception.TagNotFoundException;
+import com.stash.Stash_Backend.common.exception.TagAlreadyExistsException;
+import com.stash.Stash_Backend.common.exception.InvalidTagAssignmentException;
+import com.stash.Stash_Backend.common.exception.FavoriteAlreadyExistsException;
+import com.stash.Stash_Backend.common.exception.FavoriteNotFoundException;
+import com.stash.Stash_Backend.common.exception.SnippetAlreadySharedException;
+import com.stash.Stash_Backend.common.exception.SnippetShareNotFoundException;
+import com.stash.Stash_Backend.common.exception.InvalidShareException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -104,5 +112,83 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.CONFLICT)
                 .body(Map.of("message", exception.getMessage()));
     }
+
+
+    @ExceptionHandler(TagNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleTagNotFound(
+            TagNotFoundException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(TagAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleTagAlreadyExists(
+            TagAlreadyExistsException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidTagAssignmentException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidTagAssignment(
+            InvalidTagAssignmentException exception) {
+
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+
+    @ExceptionHandler(FavoriteAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleFavoriteAlreadyExists(
+            FavoriteAlreadyExistsException exception
+    ) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(FavoriteNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleFavoriteNotFound(
+            FavoriteNotFoundException exception
+    ) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+
+    @ExceptionHandler(SnippetAlreadySharedException.class)
+    public ResponseEntity<Map<String, String>> handleSnippetAlreadyShared(
+            SnippetAlreadySharedException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(SnippetShareNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleSnippetShareNotFound(
+            SnippetShareNotFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidShareException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidShare(
+            InvalidShareException exception
+    ) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", exception.getMessage()));
+    }
+
 
 }

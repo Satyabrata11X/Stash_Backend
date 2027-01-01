@@ -5,6 +5,10 @@ import com.stash.Stash_Backend.snippet.dto.CreateSnippetRequest;
 import com.stash.Stash_Backend.snippet.dto.SnippetResponse;
 import com.stash.Stash_Backend.snippet.dto.UpdateSnippetRequest;
 import com.stash.Stash_Backend.snippet.service.SnippetService;
+import com.stash.Stash_Backend.snippet.dto.UpdateSnippetTagsRequest;
+import com.stash.Stash_Backend.tag.dto.TagResponse;
+import com.stash.Stash_Backend.snippet.entity.SnippetVisibility;
+import org.springframework.data.domain.Page;
 
 import jakarta.validation.Valid;
 
@@ -85,4 +89,81 @@ public class SnippetController {
 
         return ResponseEntity.noContent().build();
     }
+
+
+    @PutMapping("/{id}/tags")
+    public ResponseEntity<SnippetResponse> updateSnippetTags(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UUID userId,
+            @Valid @RequestBody UpdateSnippetTagsRequest request
+    ) {
+
+        return ResponseEntity.ok(
+                snippetService.updateSnippetTags(id, userId, request)
+        );
+    }
+
+    @GetMapping("/{id}/tags")
+    public ResponseEntity<List<TagResponse>> getSnippetTags(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UUID userId
+    ) {
+
+        return ResponseEntity.ok(
+                snippetService.getSnippetTags(id, userId)
+        );
+    }
+
+
+    @GetMapping("/search")
+    public ResponseEntity<Page<SnippetResponse>> searchSnippets(
+
+            @AuthenticationPrincipal UUID userId,
+
+            @RequestParam(required = false)
+            String keyword,
+
+            @RequestParam(required = false)
+            String language,
+
+            @RequestParam(required = false)
+            UUID categoryId,
+
+            @RequestParam(required = false)
+            UUID tagId,
+
+            @RequestParam(required = false)
+            SnippetVisibility visibility,
+
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "20")
+            int size,
+
+            @RequestParam(defaultValue = "createdAt")
+            String sortBy,
+
+            @RequestParam(defaultValue = "desc")
+            String direction
+
+    ) {
+
+        Page<SnippetResponse> response =
+                snippetService.searchSnippets(
+                        userId,
+                        keyword,
+                        language,
+                        categoryId,
+                        tagId,
+                        visibility,
+                        page,
+                        size,
+                        sortBy,
+                        direction
+                );
+
+        return ResponseEntity.ok(response);
+    }
+
 }

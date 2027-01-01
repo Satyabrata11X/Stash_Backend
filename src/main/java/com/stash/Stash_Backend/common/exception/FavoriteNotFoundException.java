@@ -1,0 +1,9 @@
+
+package com.stash.Stash_Backend.common.exception;
+
+public class FavoriteNotFoundException extends RuntimeException {
+
+    public FavoriteNotFoundException(String message) {
+        super(message);
+    }
+}

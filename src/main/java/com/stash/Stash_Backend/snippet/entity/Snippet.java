@@ -3,6 +3,9 @@ package com.stash.Stash_Backend.snippet.entity;
 
 import com.stash.Stash_Backend.category.entity.Category;
 import com.stash.Stash_Backend.user.entity.User;
+import com.stash.Stash_Backend.tag.entity.Tag;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.*;
 
@@ -69,4 +72,14 @@ public class Snippet {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
+
+
+    @ManyToMany
+    @JoinTable(
+            name = "snippet_tags",
+            joinColumns = @JoinColumn(name = "snippet_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags = new HashSet<>();
+
 }
